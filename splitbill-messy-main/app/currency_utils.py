@@ -1,5 +1,5 @@
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 
 _MONEY_PATTERN = re.compile(r"^[0-9]+\.[0-9]{2}$")
@@ -8,10 +8,7 @@ _MONEY_PATTERN = re.compile(r"^[0-9]+\.[0-9]{2}$")
 def parse_rupees(value):
     if not isinstance(value, str) or not _MONEY_PATTERN.fullmatch(value):
         raise ValueError("amount")
-    try:
-        amount = Decimal(value)
-    except InvalidOperation:
-        raise ValueError("amount")
+    amount = Decimal(value)
     if amount <= 0:
         raise ValueError("amount")
     return amount

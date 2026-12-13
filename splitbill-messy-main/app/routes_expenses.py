@@ -26,9 +26,10 @@ def _check_expense(payload, members):
     description = payload["description"]
     if not isinstance(description, str):
         raise ValueError("description")
-    chosen = payload.get("participants")
-    if chosen is None:
+    if "participants" not in payload:
         chosen = list(members)
+    else:
+        chosen = payload["participants"]
     if not isinstance(chosen, list) or len(chosen) == 0:
         raise ValueError("participants")
     cleaned = []

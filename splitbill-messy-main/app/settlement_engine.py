@@ -48,8 +48,6 @@ def settle(expenses, members):
         due, creditor = creditors[j]
         paid = round(min(owed, due), 2)
         rendered = as_money(paid)
-        if not isinstance(rendered, str):
-            rendered = f"{rendered:.2f}"
         transfers.append({"from": debtor, "to": creditor, "amount": rendered})
         owed = round(owed - paid, 2)
         due = round(due - paid, 2)
