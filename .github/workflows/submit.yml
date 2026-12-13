@@ -1,0 +1,56 @@
+name: Submit fork
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  forward:
+    if: startsWith(github.event.issue.title, 'Score my fork')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read the issue
+        id: request
+        run: |
+          python scripts/parse_issue.py > request.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          request = json.loads(Path("request.json").read_text())
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as handle:
+              handle.write(f"fork_url={request['fork_url']}\n")
+              handle.write(f"city={request['city']}\n")
+          PY
+
+      - name: Ask the baseline checker to score it
+        env:
+          GH_TOKEN: ${{ secrets.SCORE_DISPATCH_TOKEN }}
+          FORK_URL: ${{ steps.request.outputs.fork_url }}
+          CITY: ${{ steps.request.outputs.city }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "SCORE_DISPATCH_TOKEN is not set. The issue is the record."
+            exit 0
+          fi
+          gh api repos/akhilmadhumenon/splitbill-baseline/dispatches \
+            -f event_type=score-fork \
+            -f "client_payload[fork_url]=$FORK_URL" \
+            -f "client_payload[city]=$CITY"
+
+      - name: Reply on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body "Received. The checker scores this fork from the private baseline. Refresh the leaderboard in a few minutes."
