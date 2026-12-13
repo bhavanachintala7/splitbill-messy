@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-Friction Developer · Onboarding</title>
+  <style>
+    :root {
+      --color-primary: #e7f27a;
+      --color-background: #14161a;
+      --color-secondary: #d7c4a3;
+      --color-muted: #a39e94;
+      --primitive-gradient-primary: linear-gradient(120deg, #e7f27a, #f3d7a1);
+      --typography-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      --typography-font-body: "Avenir Next", "Segoe UI", sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0c0d10;
+      color: #f6f3ec;
+      font-family: var(--typography-font-body);
+      overflow: hidden;
+    }
+    .slide-deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    @media (min-width: 769px) {
+      .slide-deck {
+        max-width: calc(100vh * 16 / 9);
+        max-height: calc(100vw * 9 / 16);
+        margin: auto;
+        position: absolute;
+        inset: 0;
+      }
+    }
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: left;
+      padding: 64px 72px;
+      opacity: 0;
+      visibility: hidden;
+      background:
+        radial-gradient(900px 420px at 100% 0%, rgba(231, 242, 122, 0.08), transparent 60%),
+        var(--color-background);
+      overflow: hidden;
+    }
+    .slide.active { opacity: 1; visibility: visible; }
+    .slide-content {
+      width: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }
+    .eyebrow {
+      color: var(--color-primary);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+    h1, h2 { font-family: var(--typography-font-heading); font-weight: 500; }
+    .slide-title {
+      font-size: clamp(40px, 6vw, 84px);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+    }
+    h2 { font-size: clamp(32px, 4vw, 56px); letter-spacing: -0.03em; line-height: 1; }
+    p, li { font-size: clamp(18px, 2vw, 26px); line-height: 1.35; color: #f6f3ec; }
+    a { color: var(--color-primary); }
+    .muted { color: var(--color-muted); }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    li::before { content: ""; }
+    .mark {
+      display: inline-block;
+      width: 0.55em;
+      color: var(--color-primary);
+    }
+    code, .mono {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+    }
+    .bars { display: flex; flex-direction: column; gap: 14px; width: min(640px, 100%); }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 48px; gap: 14px; align-items: center; }
+    .bar-track { height: 14px; background: #2a2d33; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--color-primary); border-radius: 99px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .card {
+      border: 1px solid #343830;
+      border-radius: 18px;
+      padding: 22px 24px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .card strong { display: block; margin-bottom: 8px; font-size: 22px; }
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: var(--color-primary);
+      transition: width 0.3s;
+      z-index: 1000;
+    }
+    .nav-controls {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 1000;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .slide-counter { color: rgba(255, 255, 255, 0.6); font-size: 14px; }
+    @media (max-width: 768px) {
+      .slide { padding: 32px 24px; }
+      .two, .bar-row { grid-template-columns: 1fr; }
+      .slide-title { font-size: clamp(36px, 10vw, 56px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="slide-deck">
+
+    <section class="slide active">
+      <div class="slide-content">
+        <p class="eyebrow">HackCulture × Logitech · Bengaluru</p>
+        <h1 class="slide-title">Zero-Friction Developer</h1>
+        <p class="muted">Repair SplitBill. Two hours. One IDE. Your own fork.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">Bring this</p>
+        <h2>A laptop that already runs Python.</h2>
+        <ul>
+          <li><span class="mark">—</span> Git, and Python 3.11 or newer</li>
+          <li><span class="mark">—</span> VS Code with Copilot, Cursor, or Claude Code</li>
+          <li><span class="mark">—</span> <span class="mono">gh auth login</span> on your GitHub account</li>
+        </ul>
+        <p class="muted">No Logitech account. No keypad. The keypad stays with the instructor.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">Tonight</p>
+        <h2>Fork, then clone the fork.</h2>
+        <p><span class="mono">gh repo fork akhilmadhumenon/splitbill-messy --clone</span></p>
+        <p>Make a virtualenv and <span class="mono">pip install -r requirements.txt</span> at home. Do that before you walk in.</p>
+        <p>If these words are new, follow <a href="../STARTER.md">STARTER.md</a> first.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">The bug</p>
+        <h2>Asha paid ₹100 for dinner.</h2>
+        <div class="two">
+          <div class="card">
+            <strong>The bill</strong>
+            <p>Dev, Rhea, Asha, in that order. Dev is first, so Dev owes ₹34.00. Rhea owes ₹33.00.</p>
+          </div>
+          <div class="card">
+            <strong>The starter</strong>
+            <p>Run <span class="mono">python -m app.demo</span>. It will not say ₹34.00. The shallow tests still pass.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">The contract</p>
+        <h2>Whole rupees, not floats.</h2>
+        <ul>
+          <li><span class="mark">—</span> Amounts are rupees, such as <span class="mono">"100.00"</span>. Each leftover ₹1 goes to the earlier names.</li>
+          <li><span class="mark">—</span> A missing group is 404. A bad amount is never a 500.</li>
+          <li><span class="mark">—</span> <span class="mono">O'Brien</span> is a real name. Store it.</li>
+        </ul>
+        <p class="muted">The whole rule is SPEC.md. The score uses that rule.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">Tools</p>
+        <h2>Pick the IDE you already use.</h2>
+        <div class="two">
+          <div class="card"><strong>VS Code</strong><p>Copilot, on the code you have open.</p></div>
+          <div class="card"><strong>Cursor or Claude Code</strong><p>An agent that can touch more than one file.</p></div>
+        </div>
+        <p class="muted">You will not install all three. The instructor shows the same repair in each.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">The room</p>
+        <h2>One key for the instructor. A command for you.</h2>
+        <p>Every demo is an action you can do from the keyboard, the command palette, or a prompt you paste.</p>
+        <p class="muted">The MX Keypad makes that action one press. Your score does not depend on owning one.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">Out of 100</p>
+        <h2>Under 40 now. Past 70 in the session.</h2>
+        <div class="bars">
+          <div class="bar-row"><span>Your tests</span><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div><span>45</span></div>
+          <div class="bar-row"><span>Contract</span><div class="bar-track"><div class="bar-fill" style="width:60%"></div></div><span>30</span></div>
+          <div class="bar-row"><span>Shape</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span>25</span></div>
+        </div>
+        <p class="muted">Coverage at or below 40% scores nothing. 100% line coverage is how you take the last of those 45 points. Shape is Ruff, mostly long lines, plus functions that run past 45 lines or 8 branches.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">Submit</p>
+        <h2>Paste the fork URL.</h2>
+        <p>Push your public fork. Open <a href="https://baseline-production-3bfd36c9.up.railway.app">the checker</a> and paste the fork link and the city <span class="mono">blr</span>.</p>
+        <p class="muted">The checker clones that fork and scores the default branch. The leaderboard keeps your latest score. A new check replaces the previous one. It does not run a workflow from your branch, and it does not show you the reference solution.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-content">
+        <p class="eyebrow">Saturday</p>
+        <h2>When we say pull, pull.</h2>
+        <p>The starter will gain one contract change during the workshop. Fetch upstream and merge it into your fork.</p>
+        <p class="muted">Your fork stays yours.</p>
+      </div>
+    </section>
+
+  </div>
+  <div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()" aria-label="Previous slide">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">10</span></span>
+    <button class="nav-btn" onclick="nextSlide()" aria-label="Next slide">→</button>
+  </div>
+  <script>
+    let current = 1;
+    const total = document.querySelectorAll(".slide").length;
+    document.getElementById("total").textContent = total;
+
+    function showSlide(n) {
+      if (n < 1) n = 1;
+      if (n > total) n = total;
+      current = n;
+      document.querySelectorAll(".slide").forEach((slide, index) => {
+        slide.classList.toggle("active", index === n - 1);
+      });
+      document.getElementById("current").textContent = n;
+      document.getElementById("progressBar").style.width = (n / total * 100) + "%";
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === " ") { event.preventDefault(); nextSlide(); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); prevSlide(); }
+    });
+
+    showSlide(1);
+  </script>
+</body>
+</html>

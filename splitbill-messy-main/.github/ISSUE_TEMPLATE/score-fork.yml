@@ -1,0 +1,29 @@
+name: Score my fork
+description: Use this only if the checker page is down.
+title: "Score my fork"
+labels: [score]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit on the checker when you can: https://baseline-production-3bfd36c9.up.railway.app
+
+        Paste your public fork link and your city there. The checker scores the default branch. The leaderboard ranks each person by their latest score. A new check replaces the previous one. Use this issue only if that page is down.
+  - type: input
+    id: fork
+    attributes:
+      label: Fork URL
+      description: The https://github.com link of your public fork.
+      placeholder: https://github.com/your-name/splitbill-messy
+    validations:
+      required: true
+  - type: dropdown
+    id: city
+    attributes:
+      label: City
+      description: The city you are attending.
+      options:
+        - blr
+        - other
+    validations:
+      required: true
