@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from app.currency_utils import to_float
+from app.currency_utils import parse_rupees
 from app.db import get_group, insert_expense, list_expenses
 from app.exceptions import swallow
 from app.models import expense_payload
@@ -11,35 +11,44 @@ from app.settlement_engine import settle
 router = APIRouter()
 
 
-def _check_expense(payload, members):
-    if not isinstance(payload, dict):
-        raise ValueError("body")
+def _validate_payer(payload, members):
     payer = payload.get("payer")
     if not isinstance(payer, str) or not payer.strip():
         raise ValueError("payer")
-    payer = payer.strip()
     if payer not in members:
         raise ValueError("payer")
-    raw_amount = payload.get("amount")
-    amount = to_float(raw_amount)
-    if amount <= 0:
-        raise ValueError("amount")
-    description = payload.get("description") or ""
-    if not isinstance(description, str):
-        raise ValueError("description")
-    chosen = payload.get("participants")
-    if chosen is None:
+    return payer
+
+
+def _validate_participants(payload, members):
+    if "participants" not in payload:
         chosen = list(members)
+    else:
+        chosen = payload["participants"]
     if not isinstance(chosen, list) or len(chosen) == 0:
         raise ValueError("participants")
     cleaned = []
     for person in chosen:
-        if not isinstance(person, str) or person.strip() not in members:
+        if not isinstance(person, str) or person not in members:
             raise ValueError("participant")
-        if person.strip() in cleaned:
+        if person in cleaned:
             raise ValueError("duplicate")
-        cleaned.append(person.strip())
-    return payer, f"{amount:.2f}", description.strip(), cleaned
+        cleaned.append(person)
+    return cleaned
+
+
+def _check_expense(payload, members):
+    if not isinstance(payload, dict):
+        raise ValueError("body")
+    payer = _validate_payer(payload, members)
+    amount = parse_rupees(payload.get("amount"))
+    if "description" not in payload:
+        raise ValueError("description")
+    description = payload["description"]
+    if not isinstance(description, str):
+        raise ValueError("description")
+    participants = _validate_participants(payload, members)
+    return payer, f"{amount:.2f}", description.strip(), participants
 
 
 @router.post("/groups/{group_id}/expenses")
@@ -48,7 +57,10 @@ def post_expense(group_id: int, payload: dict):
     group = get_group(group_id)
     if group is None:
         raise LookupError("missing")
-    payer, amount, description, participants = _check_expense(payload, group["participants"])
+    payer, amount, description, participants = _check_expense(
+        payload,
+        group["participants"],
+    )
     expense_id = insert_expense(group_id, payer, amount, description, participants)
     return JSONResponse(
         status_code=201,

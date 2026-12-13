@@ -10,19 +10,14 @@ def balances_for(expenses, members):
         participants = expense["participants"] or list(members)
         balances[expense["payer"]] = balances[expense["payer"]] + amount
         count = len(participants)
-        total_cents = int(amount * 100)
-        if total_cents % 100 == 0:
-            base_rupees, rupee_remainder = divmod(total_cents // 100, count)
-            shares = [
-                Decimal(base_rupees + (1 if index < rupee_remainder else 0))
-                for index in range(count)
-            ]
-        else:
-            base_cents, cent_remainder = divmod(total_cents, count)
-            shares = [
-                Decimal(base_cents + (1 if index < cent_remainder else 0)) / 100
-                for index in range(count)
-            ]
+        whole_rupees, fractional_cents = divmod(int(amount * 100), 100)
+        base_rupees, rupee_remainder = divmod(whole_rupees, count)
+        base_cents, cent_remainder = divmod(fractional_cents, count)
+        shares = [
+            Decimal(base_rupees + (1 if index < rupee_remainder else 0))
+            + Decimal(base_cents + (1 if index < cent_remainder else 0)) / 100
+            for index in range(count)
+        ]
         for index, person in enumerate(participants):
             balances[person] = balances[person] - shares[index]
     return balances

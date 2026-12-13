@@ -83,7 +83,7 @@ def test_omitted_participants_use_group_order_and_whole_rupee_remainder(client):
     }
 
 
-def test_decimal_expense_is_conserved_and_payer_share_is_included(client):
+def test_fractional_expense_distributes_rupee_remainder_before_cents(client):
     group_id = create_group(client)
     client.post(
         f"/groups/{group_id}/expenses",
@@ -96,8 +96,8 @@ def test_decimal_expense_is_conserved_and_payer_share_is_included(client):
     )
 
     assert client.get(f"/groups/{group_id}/settlement").json()["transfers"] == [
-        {"from": "Dev", "to": "Asha", "amount": "33.50"},
-        {"from": "Rhea", "to": "Asha", "amount": "33.50"},
+        {"from": "Dev", "to": "Asha", "amount": "34.17"},
+        {"from": "Rhea", "to": "Asha", "amount": "33.17"},
     ]
 
 
